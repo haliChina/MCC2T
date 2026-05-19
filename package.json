@@ -1,0 +1,9 @@
+{
+  "name": "mc-cookie-to-token",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minecraft Cookie to Token converter on Vercel Serverless",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
