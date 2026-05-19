@@ -1,70 +1,57 @@
-# Minecraft Cookie to Token (Vercel Serverless)
+# React + TypeScript + Vite
 
-将 Microsoft 账号 Cookie 转换为 Minecraft Access Token 的 Vercel Serverless 服务。
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## 部署
+Currently, two official plugins are available:
 
-1. 安装 [Vercel CLI](https://vercel.com/docs/cli)：`npm i -g vercel`
-2. 在项目根目录运行：`vercel`
-3. 按提示完成部署
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-或直接将本项目推送到 GitHub，在 Vercel 控制台导入即可。
+## Expanding the ESLint configuration
 
-## API 使用
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
 
-### POST /api/cookie-to-token
-
-**请求体：**
-```json
-{
-  "cookies": "Netscape 格式或 name=value 格式的 Cookie 字符串"
-}
+```js
+export default tseslint.config({
+  extends: [
+    // Remove ...tseslint.configs.recommended and replace with this
+    ...tseslint.configs.recommendedTypeChecked,
+    // Alternatively, use this for stricter rules
+    ...tseslint.configs.strictTypeChecked,
+    // Optionally, add this for stylistic rules
+    ...tseslint.configs.stylisticTypeChecked,
+  ],
+  languageOptions: {
+    // other options...
+    parserOptions: {
+      project: ['./tsconfig.node.json', './tsconfig.app.json'],
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+})
 ```
 
-**成功响应：**
-```json
-{
-  "ok": true,
-  "token": "Minecraft Access Token"
-}
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
+
+export default tseslint.config({
+  extends: [
+    // other configs...
+    // Enable lint rules for React
+    reactX.configs['recommended-typescript'],
+    // Enable lint rules for React DOM
+    reactDom.configs.recommended,
+  ],
+  languageOptions: {
+    // other options...
+    parserOptions: {
+      project: ['./tsconfig.node.json', './tsconfig.app.json'],
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+})
 ```
-
-**失败响应：**
-```json
-{
-  "ok": false,
-  "error": "错误描述（中文）",
-  "step": "authorize | token | xbl | xsts | mc_login | input"
-}
-```
-
-## 技术细节
-
-- 使用 Node.js 18+ 原生 `fetch` API，无额外依赖
-- 5 秒单请求超时
-- 同一 Cookie 内存缓存 2 小时（基于前 50 字符 SHA256 哈希）
-- 不记录敏感信息，仅输出步骤进度
-
-## 项目结构
-
-```
-├── api/
-│   └── cookie-to-token.js   # API 入口
-├── lib/
-│   ├── cookie-auth.js        # 核心 OAuth 链路
-│   └── http-utils.js         # fetch 封装
-├── vercel.json                # Vercel 配置
-├── package.json
-└── README.md
-```
-
-## 错误排查
-
-| step | 含义 |
-|------|------|
-| `input` | Cookie 格式错误或为空 |
-| `authorize` | Cookie 过期或无效 |
-| `token` | Authorization code 换 token 失败 |
-| `xbl` | Xbox Live 认证失败 |
-| `xsts` | XSTS 授权失败（账号问题） |
-| `mc_login` | Minecraft 登录失败 |
