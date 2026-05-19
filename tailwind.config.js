@@ -39,7 +39,7 @@ export default {
           "100%": { transform: "rotate(360deg)" },
         },
         "pixel-pulse": {
-          "0%, "100%": { opacity: "1" },
+          "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.5" },
         },
         float: {
