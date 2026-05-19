@@ -3,16 +3,14 @@
  * POST /api/cookie-to-token
  */
 
-const { cookiesToAccessToken, StepError } = require('../lib/cookie-auth');
+import { cookiesToAccessToken, StepError } from '../lib/cookie-auth.js';
 
-module.exports = async function handler(req, res) {
-  // CORS preflight
+export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     res.status(204).end();
     return;
   }
 
-  // 仅允许 POST
   if (req.method !== 'POST') {
     res.status(405).json({
       ok: false,
@@ -22,7 +20,6 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  // 解析请求体
   const { cookies } = req.body || {};
 
   if (!cookies || typeof cookies !== 'string' || cookies.trim().length === 0) {
@@ -58,4 +55,4 @@ module.exports = async function handler(req, res) {
       step,
     });
   }
-};
+}
