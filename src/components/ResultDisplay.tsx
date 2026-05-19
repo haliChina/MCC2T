@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Check, AlertCircle, CheckCircle } from "lucide-react";
+import { Copy, Check, AlertCircle, CheckCircle, Wand2 } from "lucide-react";
 
 interface ResultDisplayProps {
   token: string | null;
@@ -25,11 +25,21 @@ export default function ResultDisplay({ token, error, step }: ResultDisplayProps
 
   if (error) {
     return (
-      <div className="pixel-card pixel-card-error">
+      <div className="result-card result-card-error" style={{ marginTop: "1.5rem" }}>
+        <div className="result-header">
+          <h2 className="result-title">
+            <Wand2 style={{ width: "1.25rem", height: "1.25rem" }} className="result-title-icon" />
+            处理结果
+          </h2>
+          <span className="badge badge-fail">
+            <span style={{ fontSize: "0.625rem" }}>✕</span>
+            提取失败
+          </span>
+        </div>
         <div className="result-row">
           <AlertCircle className="result-icon" style={{ width: "1.5rem", height: "1.5rem", color: "#f87171" }} />
           <div className="result-content">
-            <h3 className="result-title result-title-error">转换失败</h3>
+            <h3 className="result-label result-label-error">转换失败</h3>
             <p className="result-message result-message-error">{error}</p>
             {step && step !== "unknown" && (
               <p className="step-text">步骤: {step}</p>
@@ -41,22 +51,42 @@ export default function ResultDisplay({ token, error, step }: ResultDisplayProps
   }
 
   return (
-    <div className="pixel-card pixel-card-success glow-green">
+    <div className="result-card result-card-success" style={{ marginTop: "1.5rem" }}>
+      <div className="result-header">
+        <h2 className="result-title">
+          <Wand2 style={{ width: "1.25rem", height: "1.25rem" }} className="result-title-icon" />
+          处理结果
+        </h2>
+        <span className="badge badge-ok">
+          <Check style={{ width: "0.75rem", height: "0.75rem" }} />
+          提取成功
+        </span>
+      </div>
       <div className="result-row">
-        <CheckCircle className="result-icon" style={{ width: "1.5rem", height: "1.5rem", color: "#3D7A37" }} />
+        <CheckCircle className="result-icon" style={{ width: "1.5rem", height: "1.5rem", color: "#4ade80" }} />
         <div className="result-content">
-          <h3 className="result-title result-title-success">转换成功</h3>
+          <h3 className="result-label result-label-success">Access Token</h3>
           <div className="token-box">
             <div className="token-content">{token}</div>
-            <button onClick={handleCopy} className="copy-btn" title="复制 Token">
-              {copied ? (
-                <Check className="copy-icon-success" style={{ width: "1rem", height: "1rem" }} />
-              ) : (
-                <Copy className="copy-icon" style={{ width: "1rem", height: "1rem" }} />
-              )}
-            </button>
+            <div className="token-actions">
+              <button
+                onClick={handleCopy}
+                className={`token-action-btn ${copied ? "token-action-btn-copied" : "token-action-btn-copy"}`}
+              >
+                {copied ? (
+                  <>
+                    <Check style={{ width: "0.875rem", height: "0.875rem" }} />
+                    已复制
+                  </>
+                ) : (
+                  <>
+                    <Copy style={{ width: "0.875rem", height: "0.875rem" }} />
+                    复制
+                  </>
+                )}
+              </button>
+            </div>
           </div>
-          {copied && <p className="copied-text">✓ 已复制到剪贴板</p>}
         </div>
       </div>
     </div>

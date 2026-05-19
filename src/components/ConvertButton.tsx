@@ -1,5 +1,3 @@
-import { Loader2 } from "lucide-react";
-
 interface ConvertButtonProps {
   onClick: () => void;
   loading: boolean;
@@ -15,12 +13,13 @@ export default function ConvertButton({
     <button
       onClick={onClick}
       disabled={disabled || loading}
-      className="pixel-btn"
+      className="btn-primary"
+      style={{ marginTop: "0.5rem" }}
     >
       <span className="btn-content">
         {loading ? (
           <>
-            <Loader2 className="spin" style={{ width: "1.25rem", height: "1.25rem", animation: "spin 1s linear infinite" }} />
+            <span className="spinner" />
             <span>转换中...</span>
           </>
         ) : (

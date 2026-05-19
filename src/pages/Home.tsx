@@ -25,38 +25,35 @@ export default function Home() {
       <div className="content-wrapper">
         <header className="header">
           <div className="logo-container">
-            <div className="logo-box">
-              <div className="logo-bg"></div>
-              <div className="logo-inner">
-                <span className="logo-icon">🎮</span>
-              </div>
-            </div>
+            <span className="logo-icon">🎮</span>
           </div>
           <h1 className="title">Cookie to Token</h1>
           <p className="subtitle">将 Microsoft Cookie 转换为 Minecraft Access Token</p>
         </header>
 
-        <main className="main-content">
-          <div onKeyDown={handleKeyDown}>
-            <CookieInput
-              value={cookies}
-              onChange={setCookies}
-              disabled={loading}
+        <div className="glass-card">
+          <div className="main-content">
+            <div onKeyDown={handleKeyDown}>
+              <CookieInput
+                value={cookies}
+                onChange={setCookies}
+                disabled={loading}
+              />
+            </div>
+
+            <ConvertButton
+              onClick={handleConvert}
+              loading={loading}
+              disabled={!cookies.trim()}
             />
           </div>
+        </div>
 
-          <ConvertButton
-            onClick={handleConvert}
-            loading={loading}
-            disabled={!cookies.trim()}
-          />
-
-          <ResultDisplay
-            token={result?.ok ? result.token : null}
-            error={error}
-            step={result && !result.ok ? (result as { step: string }).step : null}
-          />
-        </main>
+        <ResultDisplay
+          token={result?.ok ? result.token : null}
+          error={error}
+          step={result && !result.ok ? (result as { step: string }).step : null}
+        />
 
         <footer className="footer">
           <p className="footer-text">
