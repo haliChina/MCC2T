@@ -1,32 +1,76 @@
-import { useState } from "react";
-import CookieInput from "@/components/CookieInput";
-import ConvertButton from "@/components/ConvertButton";
-import ResultDisplay from "@/components/ResultDisplay";
+import { useState, useRef, useCallback } from "react";
 import PixelBackground from "@/components/PixelBackground";
 import FileImportButton from "@/components/FileImportButton";
-import { useConvert } from "@/hooks/useConvert";
+import CookieSlotCard, { CookieSlotCardHandle } from "@/components/CookieSlotCard";
+import BatchConvertButton from "@/components/BatchConvertButton";
+
+const MAX_SLOTS = 5;
+
+interface SlotEntry {
+  id: string;
+  cookies: string;
+}
+
+let nextId = 1;
+function generateId(): string {
+  return `slot-${nextId++}-${Date.now()}`;
+}
 
 export default function Home() {
-  const [cookies, setCookies] = useState("");
+  const [slots, setSlots] = useState<SlotEntry[]>([
+    { id: generateId(), cookies: "" },
+  ]);
   const [importedFileName, setImportedFileName] = useState("");
-  const { result, loading, error, convert, reset } = useConvert();
+  const [batchLoading, setBatchLoading] = useState(false);
 
-  const handleConvert = () => {
-    if (!cookies.trim()) return;
-    reset();
-    convert(cookies);
-  };
+  const slotRefs = useRef<Map<string, CookieSlotCardHandle>>(new Map());
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && e.ctrlKey) {
-      handleConvert();
+  const setSlotRef = useCallback((id: string) => (ref: CookieSlotCardHandle | null) => {
+    if (ref) {
+      slotRefs.current.set(id, ref);
+    } else {
+      slotRefs.current.delete(id);
     }
-  };
+  }, []);
 
-  const handleFileImport = (content: string, fileName: string) => {
-    setCookies(content);
+  const updateSlot = useCallback((id: string, cookies: string) => {
+    setSlots((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, cookies } : s))
+    );
+  }, []);
+
+  const addSlot = useCallback(() => {
+    if (slots.length >= MAX_SLOTS) return;
+    setSlots((prev) => [...prev, { id: generateId(), cookies: "" }]);
+  }, [slots.length]);
+
+  const removeSlot = useCallback((id: string) => {
+    setSlots((prev) => prev.filter((s) => s.id !== id));
+    slotRefs.current.delete(id);
+  }, []);
+
+  const handleFileImport = useCallback((content: string, fileName: string) => {
     setImportedFileName(fileName);
-  };
+    setSlots((prev) => {
+      const updated = [...prev];
+      if (updated.length > 0) {
+        updated[0] = { ...updated[0], cookies: content };
+      }
+      return updated;
+    });
+  }, []);
+
+  const handleBatchConvert = useCallback(async () => {
+    setBatchLoading(true);
+    const promises: Promise<void>[] = [];
+    slotRefs.current.forEach((ref) => {
+      promises.push(ref.convert());
+    });
+    await Promise.allSettled(promises);
+    setBatchLoading(false);
+  }, []);
+
+  const totalSlots = slots.length;
 
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center p-4 sm:p-8">
@@ -47,16 +91,29 @@ export default function Home() {
                 <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
               </svg>
             </div>
-            <h1 className="font-pixel text-lg sm:text-xl text-mc-gold tracking-wider mb-2">
-              Cookie to Token
-            </h1>
+            <div className="flex items-center justify-center gap-3 mb-2">
+              <h1 className="font-pixel text-lg sm:text-xl text-mc-gold tracking-wider">
+                Cookie to Token
+              </h1>
+              <span
+                className="relative group/beta cursor-help"
+                title="并发功能处于测试阶段，可能存在不稳定性"
+              >
+                <span className="font-pixel text-[8px] text-mc-gold/80 px-2 py-0.5 bg-mc-gold/10 border border-mc-gold/30 animate-pixel-pulse">
+                  测试版
+                </span>
+                <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 hidden group-hover/beta:block font-mono text-[10px] text-mc-gold/70 bg-mc-obsidian border border-mc-gold/30 px-2 py-1 whitespace-nowrap">
+                  并发功能处于测试阶段，可能存在不稳定性
+                </span>
+              </span>
+            </div>
             <p className="text-mc-stone text-sm">
               将 Microsoft Cookie 转换为 Minecraft Access Token
             </p>
             <div className="mt-4 h-px bg-gradient-to-r from-transparent via-mc-green/40 to-transparent" />
           </header>
 
-          <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center justify-between mb-4">
             <div className="flex-1 min-w-0">
               {importedFileName && (
                 <span className="font-mono text-[10px] text-mc-gold/60 truncate block">
@@ -66,47 +123,62 @@ export default function Home() {
             </div>
             <FileImportButton
               onFileLoaded={handleFileImport}
-              disabled={loading}
+              disabled={batchLoading}
             />
           </div>
 
-          <main className="flex flex-col gap-5" onKeyDown={handleKeyDown}>
-            <CookieInput
-              value={cookies}
-              onChange={setCookies}
-              disabled={loading}
-            />
-
-            <ConvertButton
-              onClick={handleConvert}
-              loading={loading}
-              disabled={!cookies.trim()}
-            />
-
-            <ResultDisplay
-              token={result?.ok ? result.token : null}
-              error={error}
-              step={result && !result.ok ? (result as { step: string }).step : null}
-            />
+          <main className="flex flex-col gap-4">
+            {slots.map((slot, i) => (
+              <CookieSlotCard
+                key={slot.id}
+                ref={setSlotRef(slot.id)}
+                index={i + 1}
+                cookies={slot.cookies}
+                onCookiesChange={(v) => updateSlot(slot.id, v)}
+                onRemove={() => removeSlot(slot.id)}
+                canRemove={slots.length > 1}
+              />
+            ))}
           </main>
+
+          <div className="mt-4 flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={addSlot}
+                disabled={totalSlots >= MAX_SLOTS || batchLoading}
+                className="flex-1 py-2 font-pixel text-[10px] uppercase tracking-wider text-mc-stone bg-mc-stone-dark/30 border-2 border-dashed border-mc-stone-dark/50 transition-all duration-200 hover:text-mc-gold hover:border-mc-gold/40 hover:bg-mc-stone-dark/50 disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:text-mc-stone disabled:hover:border-mc-stone-dark/50 disabled:hover:bg-mc-stone-dark/30"
+              >
+                <span className="flex items-center justify-center gap-1.5">
+                  <svg viewBox="0 0 12 12" className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M6 2v8M2 6h8" />
+                  </svg>
+                  添加账号
+                </span>
+              </button>
+              <span className="font-mono text-[10px] text-mc-stone/50 whitespace-nowrap">
+                {totalSlots}/{MAX_SLOTS}
+              </span>
+            </div>
+
+            {totalSlots > 1 && (
+              <BatchConvertButton
+                onClick={handleBatchConvert}
+                loading={batchLoading}
+                total={totalSlots}
+                limit={MAX_SLOTS}
+              />
+            )}
+          </div>
 
           <footer className="mt-6 pt-4 border-t border-mc-stone-dark/40">
             <div className="flex items-center justify-center gap-2 text-mc-stone/60 text-xs">
-              <span>按</span>
-              <kbd className="px-1.5 py-0.5 bg-mc-stone-dark/50 border border-mc-stone-dark text-mc-gold/70 font-mono text-[10px]">
-                Ctrl
-              </kbd>
-              <span>+</span>
-              <kbd className="px-1.5 py-0.5 bg-mc-stone-dark/50 border border-mc-stone-dark text-mc-gold/70 font-mono text-[10px]">
-                Enter
-              </kbd>
-              <span>快速转换</span>
+              <span>{totalSlots > 1 ? "单独点击各账号「转换」按钮或使用批量转换" : "粘贴 Cookie 后点击转换按钮"}</span>
             </div>
           </footer>
         </div>
 
         <div className="mt-4 text-center text-mc-stone/30 text-xs font-mono">
-          v1.0.0
+          v1.1.0
         </div>
       </div>
     </div>
