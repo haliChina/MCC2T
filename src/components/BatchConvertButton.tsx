@@ -5,6 +5,7 @@ interface BatchConvertButtonProps {
   loading: boolean;
   total: number;
   limit: number;
+  queueCount?: number;
 }
 
 export default function BatchConvertButton({
@@ -12,6 +13,7 @@ export default function BatchConvertButton({
   loading,
   total,
   limit,
+  queueCount = 0,
 }: BatchConvertButtonProps) {
   const atLimit = total >= limit;
 
@@ -28,15 +30,26 @@ export default function BatchConvertButton({
         {loading ? (
           <>
             <Loader2 className="w-4 h-4 animate-spin" />
-            <span>批量转换中...</span>
+            <span>队列转换中...</span>
           </>
         ) : (
           <>
-            <svg viewBox="0 0 16 16" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M2 4h4l1-2h2l1 2h4v8H2V4z" />
-              <path d="M5 10l2 2 4-4" />
+            <svg
+              viewBox="0 0 16 16"
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <rect x="2" y="3" width="12" height="10" rx="1" />
+              <path d="M5 3V2a1 1 0 011-1h4a1 1 0 011 1v1" />
+              <path d="M5 7h6M5 10h4" />
             </svg>
-            <span>批量转换全部 ({total} 个账号)</span>
+            <span>
+              {queueCount > 0
+                ? `队列转换 (${queueCount} 条)`
+                : `批量转换全部 (${total} 个账号)`}
+            </span>
           </>
         )}
       </span>

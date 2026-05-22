@@ -1,8 +1,10 @@
 import { useState, useRef, useCallback } from "react";
 import PixelBackground from "@/components/PixelBackground";
-import FileImportButton from "@/components/FileImportButton";
+import MultiFileImportButton from "@/components/MultiFileImportButton";
 import CookieSlotCard, { CookieSlotCardHandle } from "@/components/CookieSlotCard";
 import BatchConvertButton from "@/components/BatchConvertButton";
+import QueueStatusBar from "@/components/QueueStatusBar";
+import { useQueueManager } from "@/hooks/useQueueManager";
 
 const MAX_SLOTS = 5;
 
@@ -11,27 +13,110 @@ interface SlotEntry {
   cookies: string;
 }
 
+interface SlotState {
+  loading: boolean;
+  result: { ok: boolean; token?: string; error?: string; step?: string } | null;
+  error: string | null;
+}
+
 let nextId = 1;
 function generateId(): string {
   return `slot-${nextId++}-${Date.now()}`;
+}
+
+async function convertCookies(cookies: string): Promise<{
+  ok: boolean;
+  token?: string;
+  error?: string;
+  step?: string;
+}> {
+  try {
+    const response = await fetch("/api/cookie-to-token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ cookies }),
+    });
+
+    const data = await response.json();
+    return data;
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "网络请求失败",
+      step: "unknown",
+    };
+  }
 }
 
 export default function Home() {
   const [slots, setSlots] = useState<SlotEntry[]>([
     { id: generateId(), cookies: "" },
   ]);
+  const [slotStates, setSlotStates] = useState<Record<string, SlotState>>({});
   const [importedFileName, setImportedFileName] = useState("");
-  const [batchLoading, setBatchLoading] = useState(false);
 
   const slotRefs = useRef<Map<string, CookieSlotCardHandle>>(new Map());
 
-  const setSlotRef = useCallback((id: string) => (ref: CookieSlotCardHandle | null) => {
-    if (ref) {
-      slotRefs.current.set(id, ref);
-    } else {
-      slotRefs.current.delete(id);
+  const updateSlotState = useCallback(
+    (slotId: string, updates: Partial<SlotState>) => {
+      setSlotStates((prev) => ({
+        ...prev,
+        [slotId]: {
+          ...prev[slotId],
+          ...updates,
+        } as SlotState,
+      }));
+    },
+    []
+  );
+
+  const convertFn = useCallback(async (cookies: string, slotId: string) => {
+    updateSlotState(slotId, { loading: true, result: null, error: null });
+    try {
+      const result = await convertCookies(cookies);
+      updateSlotState(slotId, { loading: false, result, error: result.error || null });
+      return result;
+    } catch (err) {
+      const error = err instanceof Error ? err.message : "网络请求失败";
+      updateSlotState(slotId, {
+        loading: false,
+        result: { ok: false, error },
+        error,
+      });
+      return { ok: false, error };
     }
-  }, []);
+  }, [updateSlotState]);
+
+  const {
+    queue,
+    queueCount,
+    isProcessing,
+    cooldownRemaining,
+    requestCount,
+    limit,
+    addToQueue,
+    removeFromQueue,
+    clearQueue,
+    startProcessing,
+    pauseProcessing,
+    resumeProcessing,
+    isPaused,
+    processedCount,
+    failedCount,
+  } = useQueueManager(convertFn);
+
+  const setSlotRef = useCallback(
+    (id: string) => (ref: CookieSlotCardHandle | null) => {
+      if (ref) {
+        slotRefs.current.set(id, ref);
+      } else {
+        slotRefs.current.delete(id);
+      }
+    },
+    []
+  );
 
   const updateSlot = useCallback((id: string, cookies: string) => {
     setSlots((prev) =>
@@ -44,33 +129,136 @@ export default function Home() {
     setSlots((prev) => [...prev, { id: generateId(), cookies: "" }]);
   }, [slots.length]);
 
-  const removeSlot = useCallback((id: string) => {
-    setSlots((prev) => prev.filter((s) => s.id !== id));
-    slotRefs.current.delete(id);
-  }, []);
+  const removeSlot = useCallback(
+    (id: string) => {
+      setSlots((prev) => prev.filter((s) => s.id !== id));
+      slotRefs.current.delete(id);
+      setSlotStates((prev) => {
+        const newStates = { ...prev };
+        delete newStates[id];
+        return newStates;
+      });
+    },
+    []
+  );
 
-  const handleFileImport = useCallback((content: string, fileName: string) => {
-    setImportedFileName(fileName);
-    setSlots((prev) => {
-      const updated = [...prev];
-      if (updated.length > 0) {
-        updated[0] = { ...updated[0], cookies: content };
+  const handleFilesLoaded = useCallback(
+    (files: { content: string; fileName: string }[]) => {
+      if (files.length === 0) return;
+
+      const items = files.map((f) => ({
+        cookies: f.content,
+        fileName: f.fileName,
+        slotId: "",
+      }));
+
+      const emptySlots = slots.filter(
+        (s) => !s.cookies.trim() && !slotStates[s.id]?.loading
+      );
+
+      const filled: string[] = [];
+      const queueItems: { cookies: string; fileName: string; slotId: string }[] = [];
+
+      items.forEach((item) => {
+        const emptySlot = emptySlots.find((s) => !filled.includes(s.id));
+        if (emptySlot) {
+          updateSlot(emptySlot.id, item.cookies);
+          filled.push(emptySlot.id);
+          setImportedFileName(item.fileName);
+        } else if (slots.length + queueItems.length < MAX_SLOTS) {
+          const newSlotId = generateId();
+          setSlots((prev) => [...prev, { id: newSlotId, cookies: item.cookies }]);
+          queueItems.push({ ...item, slotId: newSlotId });
+        } else {
+          queueItems.push({ ...item, slotId: "" });
+        }
+      });
+
+      if (queueItems.length > 0) {
+        addToQueue(queueItems);
       }
-      return updated;
-    });
-  }, []);
+    },
+    [slots, slotStates, updateSlot, addToQueue]
+  );
 
-  const handleBatchConvert = useCallback(async () => {
-    setBatchLoading(true);
-    const promises: Promise<void>[] = [];
-    slotRefs.current.forEach((ref) => {
-      promises.push(ref.convert());
+  const handleConvert = useCallback(
+    (slotId: string) => {
+      const slot = slots.find((s) => s.id === slotId);
+      if (!slot || !slot.cookies.trim()) return;
+
+      const queueItem = queue.find(
+        (q) => q.slotId === slotId && q.status === "pending"
+      );
+      if (queueItem) {
+        const ref = slotRefs.current.get(slotId);
+        if (ref) {
+          ref.triggerConvert();
+        }
+        return;
+      }
+
+      const isInQueue = queue.some(
+        (q) => q.slotId === slotId && q.status !== "done" && q.status !== "failed"
+      );
+      if (isInQueue) return;
+
+      updateSlotState(slotId, { loading: true, result: null, error: null });
+      convertFn(slot.cookies, slotId).then((result) => {
+        updateSlotState(slotId, {
+          loading: false,
+          result,
+          error: result.error || null,
+        });
+      });
+    }, [slots, queue, updateSlotState, convertFn]);
+
+  const handleBatchConvert = useCallback(() => {
+    if (queue.length > 0) {
+      startProcessing();
+      return;
+    }
+
+    const slotsToConvert = slots.filter(
+      (s) =>
+        s.cookies.trim() &&
+        !slotStates[s.id]?.loading &&
+        !slotStates[s.id]?.result?.ok
+    );
+
+    if (slotsToConvert.length === 0) return;
+
+    slotsToConvert.forEach((slot) => {
+      handleConvert(slot.id);
     });
-    await Promise.allSettled(promises);
-    setBatchLoading(false);
-  }, []);
+  }, [slots, queue, slotStates, handleConvert, startProcessing]);
+
+  const handlePauseResume = useCallback(() => {
+    if (isPaused) {
+      resumeProcessing();
+    } else {
+      pauseProcessing();
+    }
+  }, [isPaused, pauseProcessing, resumeProcessing]);
+
+  const getQueuePositionForSlot = useCallback(
+    (slotId: string): number | undefined => {
+      const pendingItems = queue.filter((q) => q.status === "pending");
+      const index = pendingItems.findIndex((q) => q.slotId === slotId);
+      return index >= 0 ? index + 1 : undefined;
+    },
+    [queue]
+  );
+
+  const getSlotQueueStatus = useCallback(
+    (slotId: string) => {
+      const item = queue.find((q) => q.slotId === slotId);
+      return item?.status;
+    },
+    [queue]
+  );
 
   const totalSlots = slots.length;
+  const totalQueueItems = queue.length;
 
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center p-4 sm:p-8">
@@ -121,11 +309,26 @@ export default function Home() {
                 </span>
               )}
             </div>
-            <FileImportButton
-              onFileLoaded={handleFileImport}
-              disabled={batchLoading}
+            <MultiFileImportButton
+              onFilesLoaded={handleFilesLoaded}
+              disabled={isProcessing}
             />
           </div>
+
+          {totalQueueItems > 0 && (
+            <QueueStatusBar
+              queueCount={queueCount}
+              isProcessing={isProcessing}
+              cooldownRemaining={cooldownRemaining}
+              requestCount={requestCount}
+              limit={limit}
+              onPauseResume={handlePauseResume}
+              onClear={clearQueue}
+              isPaused={isPaused}
+              processedCount={processedCount}
+              failedCount={failedCount}
+            />
+          )}
 
           <main className="flex flex-col gap-4">
             {slots.map((slot, i) => (
@@ -136,7 +339,13 @@ export default function Home() {
                 cookies={slot.cookies}
                 onCookiesChange={(v) => updateSlot(slot.id, v)}
                 onRemove={() => removeSlot(slot.id)}
+                onConvert={() => handleConvert(slot.id)}
                 canRemove={slots.length > 1}
+                loading={slotStates[slot.id]?.loading || false}
+                result={slotStates[slot.id]?.result || null}
+                error={slotStates[slot.id]?.error || null}
+                queuePosition={getQueuePositionForSlot(slot.id)}
+                queueStatus={getSlotQueueStatus(slot.id)}
               />
             ))}
           </main>
@@ -145,11 +354,17 @@ export default function Home() {
             <div className="flex items-center gap-3">
               <button
                 onClick={addSlot}
-                disabled={totalSlots >= MAX_SLOTS || batchLoading}
+                disabled={totalSlots >= MAX_SLOTS || isProcessing}
                 className="flex-1 py-2 font-pixel text-[10px] uppercase tracking-wider text-mc-stone bg-mc-stone-dark/30 border-2 border-dashed border-mc-stone-dark/50 transition-all duration-200 hover:text-mc-gold hover:border-mc-gold/40 hover:bg-mc-stone-dark/50 disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:text-mc-stone disabled:hover:border-mc-stone-dark/50 disabled:hover:bg-mc-stone-dark/30"
               >
                 <span className="flex items-center justify-center gap-1.5">
-                  <svg viewBox="0 0 12 12" className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg
+                    viewBox="0 0 12 12"
+                    className="w-3 h-3"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
                     <path d="M6 2v8M2 6h8" />
                   </svg>
                   添加账号
@@ -163,22 +378,27 @@ export default function Home() {
             {totalSlots > 1 && (
               <BatchConvertButton
                 onClick={handleBatchConvert}
-                loading={batchLoading}
+                loading={isProcessing}
                 total={totalSlots}
                 limit={MAX_SLOTS}
+                queueCount={totalQueueItems}
               />
             )}
           </div>
 
           <footer className="mt-6 pt-4 border-t border-mc-stone-dark/40">
             <div className="flex items-center justify-center gap-2 text-mc-stone/60 text-xs">
-              <span>{totalSlots > 1 ? "单独点击各账号「转换」按钮或使用批量转换" : "粘贴 Cookie 后点击转换按钮"}</span>
+              <span>
+                {totalSlots > 1 || totalQueueItems > 0
+                  ? "单独点击转换或使用批量/队列转换"
+                  : "粘贴 Cookie 后点击转换按钮"}
+              </span>
             </div>
           </footer>
         </div>
 
         <div className="mt-4 text-center text-mc-stone/30 text-xs font-mono">
-          v1.1.0
+          v1.2.0
         </div>
       </div>
     </div>

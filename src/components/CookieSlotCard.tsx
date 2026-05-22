@@ -1,9 +1,15 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { Loader2, Copy, Check, AlertCircle, CheckCircle, X } from "lucide-react";
-import { useConvert } from "@/hooks/useConvert";
+
+interface ConvertResult {
+  ok: boolean;
+  token?: string;
+  error?: string;
+  step?: string;
+}
 
 export interface CookieSlotCardHandle {
-  convert: () => Promise<void>;
+  triggerConvert: () => void;
 }
 
 interface CookieSlotCardProps {
@@ -11,25 +17,45 @@ interface CookieSlotCardProps {
   cookies: string;
   onCookiesChange: (value: string) => void;
   onRemove: () => void;
+  onConvert: () => void;
   canRemove: boolean;
+  loading: boolean;
+  result: ConvertResult | null;
+  error: string | null;
+  queuePosition?: number;
+  queueStatus?: "pending" | "processing" | "done" | "failed";
 }
 
 const CookieSlotCard = forwardRef<CookieSlotCardHandle, CookieSlotCardProps>(
-  ({ index, cookies, onCookiesChange, onRemove, canRemove }, ref) => {
-    const { result, loading, error, convert } = useConvert();
+  (
+    {
+      index,
+      cookies,
+      onCookiesChange,
+      onRemove,
+      onConvert,
+      canRemove,
+      loading,
+      result,
+      error,
+      queuePosition,
+      queueStatus,
+    },
+    ref
+  ) => {
     const [copied, setCopied] = useState(false);
 
     const handleConvert = () => {
       if (!cookies.trim()) return;
-      convert(cookies);
+      onConvert();
     };
 
     useImperativeHandle(ref, () => ({
-      convert: () => convert(cookies),
-    }), [cookies, convert]);
+      triggerConvert: handleConvert,
+    }), [cookies, onConvert]);
 
     const handleCopy = async () => {
-      if (!result?.ok) return;
+      if (!result?.ok || !result.token) return;
       try {
         await navigator.clipboard.writeText(result.token);
         setCopied(true);
@@ -39,6 +65,32 @@ const CookieSlotCard = forwardRef<CookieSlotCardHandle, CookieSlotCardProps>(
       }
     };
 
+    const getStatusLabel = () => {
+      if (queueStatus === "processing") {
+        return (
+          <span className="flex items-center gap-1.5">
+            <Loader2 className="w-3 h-3 animate-spin text-mc-gold/60" />
+            <span className="font-pixel text-[10px] text-mc-gold/60 animate-pulse">
+              转换中...
+            </span>
+          </span>
+        );
+      }
+      if (queueStatus === "pending" && queuePosition !== undefined) {
+        return (
+          <span className="font-pixel text-[10px] text-mc-gold/40">
+            队列 #{queuePosition}
+          </span>
+        );
+      }
+      if (loading) {
+        return <Loader2 className="w-3 h-3 animate-spin text-mc-gold/60" />;
+      }
+      return null;
+    };
+
+    const statusLabel = getStatusLabel();
+
     return (
       <div className="pixel-border-static bg-mc-obsidian/60 backdrop-blur-sm p-4 animate-slide-up">
         <div className="flex items-center justify-between mb-3">
@@ -46,9 +98,7 @@ const CookieSlotCard = forwardRef<CookieSlotCardHandle, CookieSlotCardProps>(
             <span className="font-pixel text-[10px] text-mc-gold tracking-wider">
               账号 #{index}
             </span>
-            {loading && (
-              <Loader2 className="w-3 h-3 animate-spin text-mc-gold/60" />
-            )}
+            {statusLabel}
           </div>
           {canRemove && (
             <button
@@ -84,7 +134,13 @@ const CookieSlotCard = forwardRef<CookieSlotCardHandle, CookieSlotCardProps>(
               </span>
             ) : (
               <span className="flex items-center gap-1">
-                <svg viewBox="0 0 16 16" className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg
+                  viewBox="0 0 16 16"
+                  className="w-3 h-3"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
                   <path d="M9 2L2 9h5l-1 5 7-8H7l1-4z" />
                 </svg>
                 转换
@@ -93,7 +149,7 @@ const CookieSlotCard = forwardRef<CookieSlotCardHandle, CookieSlotCardProps>(
           </button>
 
           <div className="flex-1 min-w-0">
-            {result && result.ok && (
+            {result && result.ok && result.token && (
               <div className="flex items-start gap-1.5">
                 <CheckCircle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-mc-green-light" />
                 <div className="flex-1 min-w-0">
