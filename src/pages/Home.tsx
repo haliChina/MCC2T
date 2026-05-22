@@ -3,10 +3,12 @@ import CookieInput from "@/components/CookieInput";
 import ConvertButton from "@/components/ConvertButton";
 import ResultDisplay from "@/components/ResultDisplay";
 import PixelBackground from "@/components/PixelBackground";
+import FileImportButton from "@/components/FileImportButton";
 import { useConvert } from "@/hooks/useConvert";
 
 export default function Home() {
   const [cookies, setCookies] = useState("");
+  const [importedFileName, setImportedFileName] = useState("");
   const { result, loading, error, convert, reset } = useConvert();
 
   const handleConvert = () => {
@@ -19,6 +21,11 @@ export default function Home() {
     if (e.key === "Enter" && e.ctrlKey) {
       handleConvert();
     }
+  };
+
+  const handleFileImport = (content: string, fileName: string) => {
+    setCookies(content);
+    setImportedFileName(fileName);
   };
 
   return (
@@ -48,6 +55,20 @@ export default function Home() {
             </p>
             <div className="mt-4 h-px bg-gradient-to-r from-transparent via-mc-green/40 to-transparent" />
           </header>
+
+          <div className="flex items-center justify-between mb-1">
+            <div className="flex-1 min-w-0">
+              {importedFileName && (
+                <span className="font-mono text-[10px] text-mc-gold/60 truncate block">
+                  已导入: {importedFileName}
+                </span>
+              )}
+            </div>
+            <FileImportButton
+              onFileLoaded={handleFileImport}
+              disabled={loading}
+            />
+          </div>
 
           <main className="flex flex-col gap-5" onKeyDown={handleKeyDown}>
             <CookieInput
