@@ -15,7 +15,7 @@ interface SlotEntry {
 
 interface SlotState {
   loading: boolean;
-  result: { ok: boolean; token?: string; error?: string; step?: string } | null;
+  result: { ok: boolean; token?: string; error?: string; step?: string; warning?: string } | null;
   error: string | null;
 }
 
@@ -29,6 +29,7 @@ async function convertCookies(cookies: string): Promise<{
   token?: string;
   error?: string;
   step?: string;
+  warning?: string;
 }> {
   try {
     const userRealUA = navigator.userAgent;

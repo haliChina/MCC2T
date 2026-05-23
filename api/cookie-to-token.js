@@ -33,11 +33,12 @@ export default async function handler(req, res) {
 
   try {
     console.log('[API] 开始处理请求...');
-    const token = await cookiesToAccessToken(cookies, ua || null);
+    const { token, warning } = await cookiesToAccessToken(cookies, ua || null);
 
     res.status(200).json({
       ok: true,
       token,
+      warning,
     });
   } catch (err) {
     const step = err instanceof StepError ? err.step : 'unknown';

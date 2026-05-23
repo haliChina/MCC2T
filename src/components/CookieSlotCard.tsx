@@ -1,11 +1,12 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
-import { Loader2, Copy, Check, AlertCircle, CheckCircle, X } from "lucide-react";
+import { Loader2, Copy, Check, AlertCircle, CheckCircle, X, AlertTriangle } from "lucide-react";
 
 interface ConvertResult {
   ok: boolean;
   token?: string;
   error?: string;
   step?: string;
+  warning?: string;
 }
 
 export interface CookieSlotCardHandle {
@@ -149,6 +150,14 @@ const CookieSlotCard = forwardRef<CookieSlotCardHandle, CookieSlotCardProps>(
           </button>
 
           <div className="flex-1 min-w-0">
+            {result && result.warning && (
+              <div className="flex items-start gap-1.5 mb-2 p-2 bg-yellow-600/20 border border-yellow-600/40 rounded">
+                <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-yellow-400" />
+                <p className="text-xs text-yellow-200 break-words">
+                  {result.warning}
+                </p>
+              </div>
+            )}
             {result && result.ok && result.token && (
               <div className="flex items-start gap-1.5">
                 <CheckCircle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-mc-green-light" />
