@@ -1,5 +1,6 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { Loader2, Copy, Check, AlertCircle, CheckCircle, X } from "lucide-react";
+import { extractCoreCookieOrOriginal } from "@/lib/cookie-extractor";
 
 interface ConvertResult {
   ok: boolean;
@@ -114,7 +115,7 @@ const CookieSlotCard = forwardRef<CookieSlotCardHandle, CookieSlotCardProps>(
 
         <textarea
           value={cookies}
-          onChange={(e) => onCookiesChange(e.target.value)}
+          onChange={(e) => onCookiesChange(extractCoreCookieOrOriginal(e.target.value))}
           disabled={loading}
           placeholder={`粘贴账号 #${index} 的 Cookie...`}
           className="w-full p-3 bg-mc-stone-dark/60 text-white font-mono text-xs border-2 border-mc-stone-dark/60 transition-all duration-300 resize-none h-32 placeholder:text-mc-stone/40 focus:outline-none focus:border-mc-green/60 disabled:opacity-50 disabled:cursor-not-allowed"
