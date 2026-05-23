@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { extractCoreCookieOrOriginal } from "@/lib/cookie-extractor";
 
 interface MultiFileImportButtonProps {
   onFilesLoaded: (items: { content: string; fileName: string }[]) => void;
@@ -32,8 +33,9 @@ export default function MultiFileImportButton({
         (resolve) => {
           const reader = new FileReader();
           reader.onload = () => {
+            const rawContent = reader.result as string;
             resolve({
-              content: reader.result as string,
+              content: extractCoreCookieOrOriginal(rawContent),
               fileName: file.name,
             });
           };
