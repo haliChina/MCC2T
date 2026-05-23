@@ -1,6 +1,5 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { Loader2, Copy, Check, AlertCircle, CheckCircle, X } from "lucide-react";
-import { extractCoreCookieOrOriginal } from "@/lib/cookie-extractor";
 
 interface ConvertResult {
   ok: boolean;
