@@ -31,12 +31,13 @@ async function convertCookies(cookies: string): Promise<{
   step?: string;
 }> {
   try {
+    const userRealUA = navigator.userAgent;
     const response = await fetch("/api/cookie-to-token", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ cookies }),
+      body: JSON.stringify({ cookies, ua: userRealUA }),
     });
 
     const data = await response.json();
