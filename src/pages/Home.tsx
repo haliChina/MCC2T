@@ -15,10 +15,8 @@ interface SlotEntry {
 
 interface SlotState {
   loading: boolean;
-  result: { ok: boolean; token?: string; error?: string; step?: string; warning?: string; confirmRequired?: boolean } | null;
+  result: { ok: boolean; token?: string; error?: string; step?: string } | null;
   error: string | null;
-  pendingWarning?: string;
-  pendingCookies?: string;
 }
 
 let nextId = 1;
@@ -26,13 +24,11 @@ function generateId(): string {
   return `slot-${nextId++}-${Date.now()}`;
 }
 
-async function convertCookies(cookies: string, force = false): Promise<{
+async function convertCookies(cookies: string): Promise<{
   ok: boolean;
   token?: string;
   error?: string;
   step?: string;
-  warning?: string;
-  confirmRequired?: boolean;
 }> {
   try {
     const userRealUA = navigator.userAgent;
@@ -41,7 +37,7 @@ async function convertCookies(cookies: string, force = false): Promise<{
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ cookies, ua: userRealUA, force }),
+      body: JSON.stringify({ cookies, ua: userRealUA }),
     });
 
     const data = await response.json();
@@ -207,42 +203,15 @@ export default function Home() {
       );
       if (isInQueue) return;
 
-      updateSlotState(slotId, { loading: true, result: null, error: null, pendingWarning: undefined, pendingCookies: undefined });
+      updateSlotState(slotId, { loading: true, result: null, error: null });
       convertFn(slot.cookies, slotId).then((result) => {
-        if (result.confirmRequired && result.warning) {
-          updateSlotState(slotId, {
-            loading: false,
-            result: { ok: true, warning: result.warning, confirmRequired: true },
-            error: null,
-            pendingWarning: result.warning,
-            pendingCookies: slot.cookies,
-          });
-        } else {
-          updateSlotState(slotId, {
-            loading: false,
-            result,
-            error: result.error || null,
-          });
-        }
-      });
-    }, [slots, queue, updateSlotState, convertFn]);
-
-  const handleForceConvert = useCallback(
-    (slotId: string) => {
-      const slot = slots.find((s) => s.id === slotId);
-      if (!slot || !slot.cookies.trim()) return;
-
-      updateSlotState(slotId, { loading: true, result: null, error: null, pendingWarning: undefined, pendingCookies: undefined });
-      convertCookies(slot.cookies, true).then((result) => {
         updateSlotState(slotId, {
           loading: false,
-          result: result.ok ? { ...result, confirmRequired: false } : result,
+          result,
           error: result.error || null,
         });
       });
-    },
-    [slots, updateSlotState]
-  );
+    }, [slots, queue, updateSlotState, convertFn]);
 
   const handleBatchConvert = useCallback(() => {
     if (queue.length > 0) {
@@ -372,15 +341,12 @@ export default function Home() {
                 onCookiesChange={(v) => updateSlot(slot.id, v)}
                 onRemove={() => removeSlot(slot.id)}
                 onConvert={() => handleConvert(slot.id)}
-                onForceConvert={() => handleForceConvert(slot.id)}
                 canRemove={slots.length > 1}
                 loading={slotStates[slot.id]?.loading || false}
                 result={slotStates[slot.id]?.result || null}
                 error={slotStates[slot.id]?.error || null}
                 queuePosition={getQueuePositionForSlot(slot.id)}
                 queueStatus={getSlotQueueStatus(slot.id)}
-                warning={slotStates[slot.id]?.pendingWarning}
-                confirmRequired={slotStates[slot.id]?.result?.confirmRequired}
               />
             ))}
           </main>

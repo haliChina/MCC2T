@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const { cookies, ua, force } = req.body || {};
+  const { cookies, ua } = req.body || {};
 
   if (!cookies || typeof cookies !== 'string' || cookies.trim().length === 0) {
     res.status(400).json({
@@ -33,16 +33,7 @@ export default async function handler(req, res) {
 
   try {
     console.log('[API] 开始处理请求...');
-    const { token, warning } = await cookiesToAccessToken(cookies, ua || null);
-
-    if (warning && !force) {
-      res.status(200).json({
-        ok: true,
-        warning,
-        confirmRequired: true,
-      });
-      return;
-    }
+    const token = await cookiesToAccessToken(cookies, ua || null);
 
     res.status(200).json({
       ok: true,
