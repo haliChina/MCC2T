@@ -1,20 +1,8 @@
 import { useState, useCallback } from "react";
-
-interface SuccessResult {
-  ok: true;
-  token: string;
-}
-
-interface ErrorResult {
-  ok: false;
-  error: string;
-  step: string;
-}
-
-type ConvertResult = SuccessResult | ErrorResult | null;
+import type { ConvertResult } from "@/types";
 
 interface UseConvertReturn {
-  result: ConvertResult;
+  result: ConvertResult | null;
   loading: boolean;
   error: string | null;
   convert: (cookies: string) => Promise<void>;
@@ -22,7 +10,7 @@ interface UseConvertReturn {
 }
 
 export function useConvert(): UseConvertReturn {
-  const [result, setResult] = useState<ConvertResult>(null);
+  const [result, setResult] = useState<ConvertResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

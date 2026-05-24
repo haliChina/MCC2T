@@ -1,12 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useRateLimiter } from "./useRateLimiter";
-
-interface ConvertResult {
-  ok: boolean;
-  token?: string;
-  error?: string;
-  step?: string;
-}
+import type { ConvertResult } from "@/types";
 
 export interface QueueItem {
   id: string;
@@ -51,6 +45,9 @@ export function useQueueManager(
   const convertFnRef = useRef(convertFn);
   convertFnRef.current = convertFn;
 
+  const queueRef = useRef(queue);
+  queueRef.current = queue;
+
   const processingRef = useRef(false);
   const pausedRef = useRef(false);
 
@@ -71,7 +68,7 @@ export function useQueueManager(
   const processNext = useCallback(async () => {
     if (pausedRef.current || processingRef.current) return;
 
-    const pending = queue.find((item) => item.status === "pending");
+    const pending = queueRef.current.find((item) => item.status === "pending");
     if (!pending) {
       setIsProcessing(false);
       processingRef.current = false;
@@ -123,7 +120,7 @@ export function useQueueManager(
 
     processingRef.current = false;
     processNext();
-  }, [queue, tryRequest, cooldownRemaining, updateQueueItem]);
+  }, [tryRequest, cooldownRemaining, updateQueueItem]);
 
   useEffect(() => {
     if (isProcessing && !isPaused && !pausedRef.current) {

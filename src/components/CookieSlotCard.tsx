@@ -1,13 +1,6 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { Loader2, Copy, Check, AlertCircle, CheckCircle, X, AlertTriangle } from "lucide-react";
-
-interface ConvertResult {
-  ok: boolean;
-  token?: string;
-  error?: string;
-  step?: string;
-  warning?: string;
-}
+import type { ConvertResult } from "@/types";
 
 export interface CookieSlotCardHandle {
   triggerConvert: () => void;
@@ -164,6 +157,11 @@ const CookieSlotCard = forwardRef<CookieSlotCardHandle, CookieSlotCardProps>(
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-pixel text-[9px] text-mc-gold">成功</span>
+                    {result.route && (
+                      <span className="font-pixel text-[7px] text-mc-gold/40 px-1.5 py-0.5 bg-mc-gold/10 border border-mc-gold/20">
+                        {result.route.toUpperCase()}
+                      </span>
+                    )}
                     <button
                       onClick={handleCopy}
                       className="w-5 h-5 flex items-center justify-center bg-mc-stone-dark/60 border border-mc-stone-dark/60 hover:bg-mc-green hover:border-mc-green-light transition-all duration-200"

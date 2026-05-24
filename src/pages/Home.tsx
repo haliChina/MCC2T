@@ -5,32 +5,16 @@ import CookieSlotCard, { CookieSlotCardHandle } from "@/components/CookieSlotCar
 import BatchConvertButton from "@/components/BatchConvertButton";
 import QueueStatusBar from "@/components/QueueStatusBar";
 import { useQueueManager } from "@/hooks/useQueueManager";
+import type { ConvertResult, SlotEntry, SlotState } from "@/types";
 
 const MAX_SLOTS = 5;
-
-interface SlotEntry {
-  id: string;
-  cookies: string;
-}
-
-interface SlotState {
-  loading: boolean;
-  result: { ok: boolean; token?: string; error?: string; step?: string; warning?: string } | null;
-  error: string | null;
-}
 
 let nextId = 1;
 function generateId(): string {
   return `slot-${nextId++}-${Date.now()}`;
 }
 
-async function convertCookies(cookies: string): Promise<{
-  ok: boolean;
-  token?: string;
-  error?: string;
-  step?: string;
-  warning?: string;
-}> {
+async function convertCookies(cookies: string): Promise<ConvertResult> {
   try {
     const userRealUA = navigator.userAgent;
     const response = await fetch("/api/cookie-to-token", {
