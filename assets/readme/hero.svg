@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="t d">
   <title id="t">C2T — 把微软 Cookie 换成 Minecraft Token</title>
   <desc id="d">Paste a Microsoft cookie, get a Minecraft access token. No install, server-side on Vercel.</desc>
-  <defs><clipPath id="c"><rect width="1200" height="440" rx="28"/></clipPath></defs>
+  <defs><clipPath id="c"><rect width="1200" height="440" rx="28"/></clipPath><clipPath id="p"><rect x="700" y="80" width="436" height="280" rx="16"/></clipPath></defs>
   <rect width="1200" height="440" rx="28" fill="#111111"/>
   <g clip-path="url(#c)">
   <!-- pixel grass strip, top -->
@@ -23,8 +23,8 @@
     <text x="64" y="396" fill="#888888" font-family="ui-monospace,Menlo,monospace" font-size="14">c-t.userhali.com · Vercel server-side</text>
   </g>
   <!-- right: inventory / crafting panel -->
-  <g>
-    <rect x="700" y="80" width="436" height="280" fill="#1E1E1E" stroke="#3A3A3A" stroke-width="2"/>
+  <g clip-path="url(#p)">
+    <path transform="translate(699 79)" d="M17 1H421A16 16 0 0 1 437 17V265A16 16 0 0 1 421 281H17A16 16 0 0 1 1 265V17A16 16 0 0 1 17 1Z" fill="#1E1E1E" stroke-width="2" stroke="#3A3A3A"/>
     <rect x="700" y="80" width="436" height="10" fill="#5EBB2B"/>
     <!-- slot 1: cookie -->
     <rect x="736" y="118" width="120" height="120" fill="#141414" stroke="#4A4A4A" stroke-width="3"/>
