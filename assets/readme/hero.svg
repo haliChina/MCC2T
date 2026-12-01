@@ -1,9 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" overflow="hidden" role="img" aria-labelledby="t d">
-  <title id="t">MCC2T — Microsoft Cookie to Minecraft Token</title>
-  <desc id="d">A server-side authentication exchange from a Microsoft cookie through Xbox Live and XSTS to a Minecraft access token.</desc>
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#151A12"/><stop offset="1" stop-color="#080A08"/></linearGradient><clipPath id="c"><rect width="1200" height="540" rx="28"/></clipPath></defs>
-  <g clip-path="url(#c)"><rect width="1200" height="540" fill="url(#bg)"/><path d="M0 472H1200" stroke="#35402D"/><g opacity=".2" fill="#C8A45C"><rect x="1070" y="0" width="44" height="44"/><rect x="1114" y="44" width="44" height="44"/><rect x="1158" y="0" width="44" height="44"/></g>
-  <g transform="translate(64 62)" font-family="Arial,Helvetica,sans-serif"><rect width="260" height="36" rx="4" fill="#283321" stroke="#6A7E55"/><rect x="10" y="10" width="16" height="16" fill="#C8A45C"/><text x="38" y="24" fill="#E8D39A" font-size="15" font-weight="700">CREDENTIAL EXCHANGE</text><text x="0" y="132" fill="#F8F5E8" font-size="76" font-weight="800">MCC2T</text><text x="0" y="190" fill="#C8A45C" font-size="32" font-weight="700">COOKIE → TOKEN</text><text x="0" y="245" fill="#D2D8CA" font-size="22">Microsoft sign-in to Minecraft access.</text><text x="0" y="279" fill="#8E9A85" font-size="19">Batch slots, queue, and step errors.</text><g transform="translate(0 326)" font-family="monospace" font-size="15"><rect width="170" height="42" rx="4" fill="#1E261A" stroke="#526244"/><text x="20" y="27" fill="#E8D39A">VERCEL API</text><rect x="182" width="191" height="42" rx="4" fill="#1E261A" stroke="#526244"/><text x="203" y="27" fill="#E8D39A">5-STEP CHAIN</text></g></g>
-  <g transform="translate(520 56)" font-family="Arial,Helvetica,sans-serif"><rect width="622" height="397" rx="18" fill="#10140E" stroke="#526244"/><text x="26" y="37" fill="#7E8B74" font-family="monospace" font-size="15">AUTHENTICATION ROUTE</text><g transform="translate(28 70)"><rect width="176" height="104" rx="8" fill="#241D12" stroke="#8F7139"/><text x="18" y="29" fill="#D8B766" font-family="monospace" font-size="14">INPUT</text><text x="18" y="63" fill="#FFFFFF" font-size="21" font-weight="700">MS COOKIE</text><text x="18" y="88" fill="#AE9F82" font-size="15">Netscape / header</text><path d="M185 52H222M213 43L222 52L213 61" fill="none" stroke="#75806B" stroke-width="2.5"/></g><g transform="translate(250 70)"><rect width="176" height="104" rx="8" fill="#1B2418" stroke="#617853"/><text x="18" y="29" fill="#9BC083" font-family="monospace" font-size="14">SERVERLESS</text><text x="18" y="63" fill="#FFFFFF" font-size="21" font-weight="700">API ROUTE</text><text x="18" y="88" fill="#A9B7A1" font-size="15">parse + exchange</text><path d="M185 52H222M213 43L222 52L213 61" fill="none" stroke="#75806B" stroke-width="2.5"/></g><g transform="translate(472 70)"><rect width="122" height="104" rx="8" fill="#142018" stroke="#35704C"/><text x="16" y="29" fill="#75D29A" font-family="monospace" font-size="14">OUTPUT</text><text x="16" y="63" fill="#FFFFFF" font-size="20" font-weight="700">MC TOKEN</text><text x="16" y="88" fill="#9EB4A5" font-size="14">bearer secret</text></g>
-  <g transform="translate(28 211)" font-family="monospace"><path d="M15 38H552" stroke="#3E4A38" stroke-width="3"/><g><circle cx="15" cy="38" r="15" fill="#283321" stroke="#78905F"/><text x="15" y="44" text-anchor="middle" fill="#E8D39A" font-size="14">1</text><text x="0" y="76" fill="#C6CCBF" font-size="13">AUTHORIZE</text></g><g transform="translate(134 0)"><circle cx="15" cy="38" r="15" fill="#283321" stroke="#78905F"/><text x="15" y="44" text-anchor="middle" fill="#E8D39A" font-size="14">2</text><text x="0" y="76" fill="#C6CCBF" font-size="13">MS TOKEN</text></g><g transform="translate(268 0)"><circle cx="15" cy="38" r="15" fill="#283321" stroke="#78905F"/><text x="15" y="44" text-anchor="middle" fill="#E8D39A" font-size="14">3</text><text x="0" y="76" fill="#C6CCBF" font-size="13">XBOX LIVE</text></g><g transform="translate(402 0)"><circle cx="15" cy="38" r="15" fill="#283321" stroke="#78905F"/><text x="15" y="44" text-anchor="middle" fill="#E8D39A" font-size="14">4</text><text x="0" y="76" fill="#C6CCBF" font-size="13">XSTS</text></g><g transform="translate(537 0)"><circle cx="15" cy="38" r="15" fill="#1B4D30" stroke="#49B572"/><text x="15" y="44" text-anchor="middle" fill="#B7F5CC" font-size="14">5</text><text x="-8" y="76" fill="#9FDCB4" font-size="13">MC LOGIN</text></g></g><rect x="28" y="321" width="566" height="48" rx="6" fill="#281A14" stroke="#7C4935"/><text x="311" y="351" text-anchor="middle" fill="#F1A98A" font-family="monospace" font-size="14">COOKIE AND TOKEN ARE ACCOUNT CREDENTIALS</text></g>
-  <g transform="translate(64 508)" fill="#788271" font-family="monospace" font-size="15"><text>BROWSER → VERCEL FUNCTION → MICROSOFT / XBOX / MINECRAFT</text><text x="977">V1.2</text></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="t d">
+  <title id="t">C2T — 把微软 Cookie 换成 Minecraft Token</title>
+  <desc id="d">Paste a Microsoft cookie, get a Minecraft access token. No install, server-side on Vercel.</desc>
+  <defs><clipPath id="c"><rect width="1200" height="440" rx="28"/></clipPath></defs>
+  <rect width="1200" height="440" rx="28" fill="#111111"/>
+  <g clip-path="url(#c)">
+  <!-- pixel grass strip, top -->
+  <g>
+    <rect x="0" y="0" width="50" height="24" fill="#5EBB2B"/><rect x="50" y="0" width="50" height="24" fill="#4A9E24"/><rect x="100" y="0" width="50" height="24" fill="#7DDC4A"/><rect x="150" y="0" width="50" height="24" fill="#5EBB2B"/><rect x="200" y="0" width="50" height="24" fill="#3E8E1F"/><rect x="250" y="0" width="50" height="24" fill="#5EBB2B"/><rect x="300" y="0" width="50" height="24" fill="#7DDC4A"/><rect x="350" y="0" width="50" height="24" fill="#4A9E24"/><rect x="400" y="0" width="50" height="24" fill="#5EBB2B"/><rect x="450" y="0" width="50" height="24" fill="#3E8E1F"/><rect x="500" y="0" width="50" height="24" fill="#7DDC4A"/><rect x="550" y="0" width="50" height="24" fill="#5EBB2B"/><rect x="600" y="0" width="50" height="24" fill="#4A9E24"/><rect x="650" y="0" width="50" height="24" fill="#5EBB2B"/><rect x="700" y="0" width="50" height="24" fill="#7DDC4A"/><rect x="750" y="0" width="50" height="24" fill="#3E8E1F"/><rect x="800" y="0" width="50" height="24" fill="#5EBB2B"/><rect x="850" y="0" width="50" height="24" fill="#4A9E24"/><rect x="900" y="0" width="50" height="24" fill="#7DDC4A"/><rect x="950" y="0" width="50" height="24" fill="#5EBB2B"/><rect x="1000" y="0" width="50" height="24" fill="#3E8E1F"/><rect x="1050" y="0" width="50" height="24" fill="#5EBB2B"/><rect x="1100" y="0" width="50" height="24" fill="#4A9E24"/><rect x="1150" y="0" width="50" height="24" fill="#7DDC4A"/>
+    <rect x="0" y="24" width="50" height="10" fill="#8A5A2B"/><rect x="50" y="24" width="50" height="10" fill="#6B4423"/><rect x="100" y="24" width="50" height="10" fill="#A0713F"/><rect x="150" y="24" width="50" height="10" fill="#8A5A2B"/><rect x="200" y="24" width="50" height="10" fill="#6B4423"/><rect x="250" y="24" width="50" height="10" fill="#8A5A2B"/><rect x="300" y="24" width="50" height="10" fill="#A0713F"/><rect x="350" y="24" width="50" height="10" fill="#6B4423"/><rect x="400" y="24" width="50" height="10" fill="#8A5A2B"/><rect x="450" y="24" width="50" height="10" fill="#6B4423"/><rect x="500" y="24" width="50" height="10" fill="#A0713F"/><rect x="550" y="24" width="50" height="10" fill="#8A5A2B"/><rect x="600" y="24" width="50" height="10" fill="#6B4423"/><rect x="650" y="24" width="50" height="10" fill="#8A5A2B"/><rect x="700" y="24" width="50" height="10" fill="#A0713F"/><rect x="750" y="24" width="50" height="10" fill="#6B4423"/><rect x="800" y="24" width="50" height="10" fill="#8A5A2B"/><rect x="850" y="24" width="50" height="10" fill="#6B4423"/><rect x="900" y="24" width="50" height="10" fill="#A0713F"/><rect x="950" y="24" width="50" height="10" fill="#8A5A2B"/><rect x="1000" y="24" width="50" height="10" fill="#6B4423"/><rect x="1050" y="24" width="50" height="10" fill="#8A5A2B"/><rect x="1100" y="24" width="50" height="10" fill="#A0713F"/><rect x="1150" y="24" width="50" height="10" fill="#6B4423"/>
+  </g>
+  <!-- left: title -->
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">
+    <rect x="64" y="72" width="14" height="14" fill="#5EBB2B"/><rect x="82" y="72" width="14" height="14" fill="#7DDC4A"/>
+    <text x="106" y="85" fill="#7DDC4A" font-size="16">Microsoft → Minecraft</text>
+    <text x="70" y="206" fill="#2F8F1E" font-size="140" font-weight="900">C2T</text>
+    <text x="64" y="200" fill="#FFFFFF" font-size="140" font-weight="900" stroke="#000000" stroke-width="2" paint-order="stroke">C2T</text>
+  </g>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+    <text x="64" y="256" fill="#FFFFFF" font-size="30" font-weight="700">把微软 Cookie 换成 Minecraft Token</text>
+    <text x="64" y="296" fill="#A8A8A8" font-size="20">粘贴 Cookie，点转换，复制 Token 就能进游戏。不用装东西。</text>
+    <text x="64" y="368" fill="#7DDC4A" font-family="ui-monospace,Menlo,monospace" font-size="16">POST /api/cookie-to-token</text>
+    <text x="64" y="396" fill="#888888" font-family="ui-monospace,Menlo,monospace" font-size="14">c-t.userhali.com · Vercel server-side</text>
+  </g>
+  <!-- right: inventory / crafting panel -->
+  <g>
+    <rect x="700" y="80" width="436" height="280" fill="#1E1E1E" stroke="#3A3A3A" stroke-width="2"/>
+    <rect x="700" y="80" width="436" height="10" fill="#5EBB2B"/>
+    <!-- slot 1: cookie -->
+    <rect x="736" y="118" width="120" height="120" fill="#141414" stroke="#4A4A4A" stroke-width="3"/>
+    <g transform="translate(760 142)">
+      <rect width="72" height="72" fill="#C68A4B"/>
+      <rect x="12" y="12" width="18" height="18" fill="#3B2314"/><rect x="42" y="10" width="18" height="18" fill="#3B2314"/>
+      <rect x="10" y="42" width="18" height="18" fill="#3B2314"/><rect x="40" y="40" width="18" height="18" fill="#5A3418"/>
+      <rect x="0" y="0" width="72" height="12" fill="#D99A58"/><rect x="0" y="60" width="72" height="12" fill="#8A5A2B"/>
+    </g>
+    <text x="796" y="268" fill="#CCCCCC" font-family="ui-monospace,Menlo,monospace" font-size="16" text-anchor="middle">Cookie</text>
+    <!-- pixel arrow: small stepped head, wide left, narrow tip right -->
+    <g fill="#5EBB2B">
+      <rect x="866" y="172" width="34" height="12"/>
+      <rect x="900" y="160" width="12" height="36"/>
+      <rect x="912" y="166" width="12" height="24"/>
+      <rect x="924" y="172" width="12" height="12"/>
+    </g>
+    <!-- slot 2: emerald / token -->
+    <rect x="976" y="118" width="120" height="120" fill="#141414" stroke="#4A4A4A" stroke-width="3"/>
+    <g transform="translate(1000 142)">
+      <polygon points="36,0 72,36 36,72 0,36" fill="#2ECC71"/>
+      <polygon points="36,0 72,36 36,36" fill="#7DFF9E"/>
+      <polygon points="0,36 36,36 36,72" fill="#27AE60"/>
+      <rect x="27" y="9" width="18" height="18" fill="#B8FFD0"/>
+    </g>
+    <text x="1036" y="268" fill="#7DDC4A" font-family="ui-monospace,Menlo,monospace" font-size="16" text-anchor="middle">Token</text>
+    <!-- convert button -->
+    <rect x="736" y="292" width="360" height="44" fill="#5EBB2B"/>
+    <rect x="736" y="292" width="360" height="6" fill="#7DDC4A"/>
+    <text x="916" y="321" fill="#0D2E07" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif" font-size="18" font-weight="800" text-anchor="middle">转换 Convert →</text>
+  </g>
+  <!-- bottom dirt strip -->
+  <g>
+    <rect x="0" y="416" width="50" height="24" fill="#8A5A2B"/><rect x="50" y="416" width="50" height="24" fill="#6B4423"/><rect x="100" y="416" width="50" height="24" fill="#A0713F"/><rect x="150" y="416" width="50" height="24" fill="#8A5A2B"/><rect x="200" y="416" width="50" height="24" fill="#6B4423"/><rect x="250" y="416" width="50" height="24" fill="#8A5A2B"/><rect x="300" y="416" width="50" height="24" fill="#A0713F"/><rect x="350" y="416" width="50" height="24" fill="#6B4423"/><rect x="400" y="416" width="50" height="24" fill="#8A5A2B"/><rect x="450" y="416" width="50" height="24" fill="#6B4423"/><rect x="500" y="416" width="50" height="24" fill="#A0713F"/><rect x="550" y="416" width="50" height="24" fill="#8A5A2B"/><rect x="600" y="416" width="50" height="24" fill="#6B4423"/><rect x="650" y="416" width="50" height="24" fill="#8A5A2B"/><rect x="700" y="416" width="50" height="24" fill="#A0713F"/><rect x="750" y="416" width="50" height="24" fill="#6B4423"/><rect x="800" y="416" width="50" height="24" fill="#8A5A2B"/><rect x="850" y="416" width="50" height="24" fill="#6B4423"/><rect x="900" y="416" width="50" height="24" fill="#A0713F"/><rect x="950" y="416" width="50" height="24" fill="#8A5A2B"/><rect x="1000" y="416" width="50" height="24" fill="#6B4423"/><rect x="1050" y="416" width="50" height="24" fill="#8A5A2B"/><rect x="1100" y="416" width="50" height="24" fill="#A0713F"/><rect x="1150" y="416" width="50" height="24" fill="#6B4423"/>
+  </g>
+  </g>
+</svg>
